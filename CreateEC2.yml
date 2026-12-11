@@ -1,0 +1,64 @@
+---
+- name: creating EC2
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    aws_region: "ap-south-1"          
+    vpc_id: "vpc-03278961010f692f4"   
+    subnet_id: "subnet-0b69806b66c2335c0" 
+    sg_name: "ansible-web-sg"
+    instance_name: "ansible-web-srv"
+    instance_type: "t3.micro"
+    ami_id: "ami-09a29275b0463f8dd"   
+    key_name: "DO-PW"
+
+  tasks:
+    - name: Create EC2 Security Group
+      amazon.aws.ec2_security_group:
+        name: "{{ sg_name }}"
+        description: "Security group allowing SSH and HTTP traffic"
+        vpc_id: "{{ vpc_id }}"
+        region: "{{ aws_region }}"
+        rules:
+          - proto: tcp
+            ports:
+              - 22
+            cidr_ip: 0.0.0.0/0
+            rule_desc: "Allow SSH access"
+          - proto: tcp
+            ports:
+              - 80
+            cidr_ip: 0.0.0.0/0
+            rule_desc: "Allow HTTP traffic"
+        rules_egress:
+          - proto: all
+            cidr_ip: 0.0.0.0/0
+        state: present
+      register: security_group
+
+    - name: Launch EC2 Instance
+      amazon.aws.ec2_instance:
+        name: "{{ instance_name }}"
+        key_name: "{{ key_name }}"
+        vpc_subnet_id: "{{ subnet_id }}"
+        instance_type: "{{ instance_type }}"
+        security_group: "{{ security_group.group_id }}"
+        image_id: "{{ ami_id }}"
+        region: "{{ aws_region }}"
+        network:
+          assign_public_ip: true
+        tags:
+          Environment: "Production"
+          ManagedBy: "Ansible"
+        wait: true
+        state: running
+      register: ec2_info
+
+    - name: Display Instance Details
+      ansible.builtin.debug:
+        msg:
+          - "Instance ID: {{ ec2_info.instances[0].instance_id }}"
+          - "Public IP: {{ ec2_info.instances[0].public_ip_address }}"
+          - "Security Group ID: {{ security_group.group_id }}"
