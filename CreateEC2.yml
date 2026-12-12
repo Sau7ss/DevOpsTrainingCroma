@@ -9,7 +9,7 @@
     vpc_id: "vpc-03278961010f692f4"   
     subnet_id: "subnet-0b69806b66c2335c0" 
     sg_name: "ansible-web-sg"
-    instance_name: "ansible-test_srv"
+    instance_name: "ansible-build_srv"
     instance_type: "t3.micro"
     ami_id: "ami-09a29275b0463f8dd"    
     key_name: "DO-PW"
