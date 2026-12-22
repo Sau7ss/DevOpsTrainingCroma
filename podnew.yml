@@ -1,0 +1,22 @@
+---
+- name: Deploy a Pod on K8s
+  hosts: k8s
+  gather_facts: false
+
+  tasks:
+    - name: Create the Pod
+      k8s:
+        state: present
+        definition:
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: Blade
+            namespace: default
+          spec:
+            containers:
+              - name: cont-3
+                image: ubuntu:latest
+                command: ["sleep", "infinity"]
+        wait: true
+
