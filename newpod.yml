@@ -15,7 +15,7 @@
             namespace: default
           spec:
             containers:
-              - name: Ngnix
+              - name: nginx
                 image: ubuntu:latest
                 command: ["sleep", "infinity"]
         wait: true
